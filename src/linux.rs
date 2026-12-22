@@ -70,6 +70,7 @@ impl Display {
             } else {
                 SSD1306_I2C_ADDRESS
             };
+            // SAFETY: The open I2C file is live and I2C_SLAVE takes a scalar address.
             let result = unsafe { libc::ioctl(bus_file.as_raw_fd(), I2C_SLAVE, address) };
             if result != 0 {
                 return Err(io::Error::last_os_error());
@@ -298,11 +299,15 @@ fn duplicate_fd(fd: RawFd) -> io::Result<File> {
     if fd < 0 {
         return Err(io::Error::from_raw_os_error(libc::EBADF));
     }
-    let duplicate = unsafe { libc::fcntl(fd, libc::F_DUPFD_CLOEXEC, 0) };
-    if duplicate < 0 {
-        return Err(io::Error::last_os_error());
+    // SAFETY: F_DUPFD_CLOEXEC checks the source and takes an integer
+    // lower bound. Only a successful call transfers a fresh descriptor to File.
+    unsafe {
+        let duplicate = libc::fcntl(fd, libc::F_DUPFD_CLOEXEC, 0);
+        if duplicate < 0 {
+            return Err(io::Error::last_os_error());
+        }
+        Ok(File::from_raw_fd(duplicate))
     }
-    Ok(unsafe { File::from_raw_fd(duplicate) })
 }
 
 fn gpio_error(error: gpiocdev_uapi::Error) -> io::Error {

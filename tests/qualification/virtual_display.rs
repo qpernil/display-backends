@@ -204,8 +204,9 @@ fn physical_i2c_display_updates() {
         .open(path)
         .unwrap();
     // Cooperate with other clients on this physical bus for the whole test.
-    assert_eq!(unsafe { libc::flock(bus.as_raw_fd(), libc::LOCK_EX) }, 0);
+    bus.lock().unwrap();
     assert_eq!(
+        // SAFETY: The open bus accepts I2C_SLAVE with the scalar display address.
         unsafe { libc::ioctl(bus.as_raw_fd(), 0x0703, 0x3c as libc::c_ulong) },
         0
     );
