@@ -27,3 +27,9 @@ embedded-graphics = { version = "0.8.2", optional = true }
 name = "display-backends-demo"
 path = "src/bin/display-backends-demo.rs"
 required-features = ["demo"]
+
+[profile.dev-fast]
+inherits = "release"
+incremental = true
+codegen-units = 256
+lto = "off"
