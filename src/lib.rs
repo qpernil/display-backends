@@ -663,6 +663,19 @@ mod tests {
     use super::*;
 
     #[test]
+    fn partial_sh1106_update_carries_the_inclusive_column_range() {
+        let rect = UpdateRect {
+            x: 7,
+            y: 16,
+            width: 3,
+            height: 8,
+        };
+        let messages = oled_i2c_messages(Backend::Sh1106I2c, rect, &[0x55; 1024]);
+        assert_eq!(messages[0], [0, 0xb2, 0x0b, 0x10, 0x09, 0x10]);
+        assert_eq!(messages[1], [0x40, 0x55, 0x55, 0x55]);
+    }
+
+    #[test]
     fn backend_metadata_is_stable_for_the_c_abi() {
         assert_eq!(Backend::Ssd1306I2c as u32, 0);
         assert_eq!(Backend::Sh1106I2c.control_line_count(), 1);
